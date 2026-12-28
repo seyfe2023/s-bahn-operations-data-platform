@@ -1,3 +1,4 @@
+
 import pytest
 from unittest.mock import Mock, patch
 
@@ -7,11 +8,16 @@ from src.ingestion.upload_s3 import upload_file_to_s3
 def test_missing_local_file_raises_error():
     """Uploading a nonexistent file should raise FileNotFoundError."""
 
-    with pytest.raises(FileNotFoundError):
+    with (
+        patch("src.ingestion.upload_s3.BUCKET_NAME", "test-bucket"),
+        patch("src.ingestion.upload_s3.AWS_REGION", "eu-north-1"),
+        pytest.raises(FileNotFoundError),
+    ):
         upload_file_to_s3(
             "data/curated/nonexistent.csv",
             "curated/test.csv"
         )
+
 
 def test_missing_bucket_configuration_raises_error(tmp_path):
     """Missing bucket configuration should raise ValueError."""
@@ -26,33 +32,34 @@ def test_missing_bucket_configuration_raises_error(tmp_path):
                 "curated/test.csv"
             )
 
+
 def test_successful_s3_upload(tmp_path):
     """A valid file should be uploaded to the configured S3 bucket."""
 
-    # Create a temporary CSV file
     test_file = tmp_path / "test.csv"
     test_file.write_text("id,name\n1,Alice\n")
 
-    # Create a fake S3 client
     mock_s3_client = Mock()
 
-    with patch(
-        "src.ingestion.upload_s3.boto3.client",
-        return_value=mock_s3_client
-    ) as mock_boto_client:
-
+    with (
+        patch("src.ingestion.upload_s3.BUCKET_NAME",
+              "s-bahn-ops-data-seyfe-20261224"),
+        patch("src.ingestion.upload_s3.AWS_REGION", "eu-north-1"),
+        patch(
+            "src.ingestion.upload_s3.boto3.client",
+            return_value=mock_s3_client
+        ) as mock_boto_client,
+    ):
         upload_file_to_s3(
             test_file,
             "curated/test.csv"
         )
 
-    # Check that Boto3 created an S3 client
     mock_boto_client.assert_called_once_with(
         "s3",
         region_name="eu-north-1"
     )
 
-    # Check that the upload used the expected arguments
     mock_s3_client.upload_file.assert_called_once_with(
         str(test_file),
         "s-bahn-ops-data-seyfe-20261224",
