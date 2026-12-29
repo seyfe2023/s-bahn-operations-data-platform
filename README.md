@@ -136,8 +136,8 @@ s-bahn-operations-data-platform/
 │   └── run_pipeline.py
 └── tests/
       ├── __init__.py
-  	  ├── test_database_integration.py
-	  ├── test_gtfs_checks.py
+      ├── test_database_integration.py
+      ├── test_gtfs_checks.py
       ├── test_load_curated_data.py
       ├── test_pipeline.py
       └── test_upload_s3.py
