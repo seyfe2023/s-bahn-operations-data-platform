@@ -187,6 +187,7 @@ DB_PASSWORD=your_postgres_password
 
 S3_BUCKET_NAME=your_s3_bucket_name
 AWS_REGION=eu-north-1
+GTFS_DIR=/path/to/your/gtfs
 ```
 
 Use your own PostgreSQL credentials, S3 bucket name, and AWS region. Do not commit `.env` or AWS credentials to GitHub.

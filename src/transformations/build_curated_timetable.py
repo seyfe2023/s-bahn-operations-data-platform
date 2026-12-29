@@ -1,11 +1,17 @@
+import os
 from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-GTFS_DIR = Path("/home/seyfe/Downloads/gtfs")
+load_dotenv(PROJECT_ROOT / ".env")
+
+GTFS_DIR = Path(
+    os.getenv("GTFS_DIR", str(PROJECT_ROOT / "data" / "raw" / "gtfs"))
+)
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 CURATED_TRIPS_FILE = PROJECT_ROOT / "data" / "curated" / "s_bahn_trips.csv"
